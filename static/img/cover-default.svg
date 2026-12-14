@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 480" width="320" height="480">
+  <defs>
+    <linearGradient id="bgd" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="480" fill="url(#bgd)"/>
+  <rect x="24" y="24" width="272" height="432" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M112 185 C112 175 135 170 160 182 C185 170 208 175 208 185 L208 265 C208 255 185 250 160 262 C135 250 112 255 112 265 Z" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="160" y1="182" x2="160" y2="262" stroke="#cbd5e1" stroke-width="2.5"/>
+  <text x="160" y="325" text-anchor="middle" fill="#e2e8f0" font-family="Georgia, serif" font-size="18">Webnovel</text>
+  <text x="160" y="352" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="12">Sem imagem de capa</text>
+</svg>

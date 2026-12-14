@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Leitor de Webnovels{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('catalog.index') }}">
+        <span class="brand-mark" aria-hidden="true">📖</span>
+        <span>Webnovels</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="{{ url_for('catalog.index') }}" class="nav-link {% if request.endpoint == 'catalog.index' %}active{% endif %}">Catálogo</a>
+        {% if current_user %}
+          <a href="{{ url_for('catalog.library') }}" class="nav-link {% if request.endpoint == 'catalog.library' %}active{% endif %}">Minha Biblioteca</a>
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.dashboard') }}" class="nav-link nav-admin {% if request.blueprint == 'admin' %}active{% endif %}">Painel Admin</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="auth-actions">
+        {% if current_user %}
+          <span class="user-badge" title="{{ current_user.email }}">
+            {{ current_user.name }}
+            {% if current_user.role == 'admin' %}<small class="role-tag">Admin</small>{% endif %}
+          </span>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Sair</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Entrar</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Cadastrar</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Sistema Web Leitor de Webnovels — Python, Flask &amp; SQLite 3</p>
+      <p class="muted">Leitura confortável, progresso salvo e gestão de acervo.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

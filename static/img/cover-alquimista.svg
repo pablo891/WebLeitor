@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 480" width="320" height="480">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b1d14"/>
+      <stop offset="55%" stop-color="#5c2c1b"/>
+      <stop offset="100%" stop-color="#22100b"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="50%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="480" fill="url(#bg3)"/>
+  <rect width="320" height="480" fill="url(#glow3)"/>
+  <line x1="160" y1="95" x2="160" y2="152" stroke="#f59e0b" stroke-width="2.5"/>
+  <rect x="132" y="152" width="56" height="86" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+  <rect x="142" y="140" width="36" height="14" rx="4" fill="#b45309"/>
+  <rect x="142" y="236" width="36" height="12" rx="4" fill="#b45309"/>
+  <circle cx="160" cy="195" r="14" fill="#f59e0b" opacity="0.85"/>
+  <rect x="22" y="22" width="276" height="436" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="160" y="72" text-anchor="middle" fill="#fde68a" font-family="Georgia, serif" font-size="11" letter-spacing="3">FANTASIA &amp; DRAMA</text>
+  <text x="160" y="384" text-anchor="middle" fill="#fffbeb" font-family="Georgia, serif" font-size="20" font-weight="bold">O Alquimista da</text>
+  <text x="160" y="412" text-anchor="middle" fill="#fde68a" font-family="Georgia, serif" font-size="20" font-weight="bold">Rua das Lanternas</text>
+  <text x="160" y="446" text-anchor="middle" fill="#fcd34d" font-family="sans-serif" font-size="12">Beatriz Takahashi</text>
+</svg>

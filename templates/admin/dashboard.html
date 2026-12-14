@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Painel Administrativo — Leitor de Webnovels{% endblock %}
+
+{% block content %}
+<section class="hero-compact">
+  <div>
+    <h1>Painel Administrativo</h1>
+    <p class="subtitle">Resumo do acervo, gestão de obras e capítulos e cópia de segurança do SQLite.</p>
+  </div>
+  <div class="header-btn-group">
+    <a href="{{ url_for('admin.download_backup') }}" class="btn btn-secondary">Baixar Backup (.db)</a>
+    <a href="{{ url_for('admin.create_novel') }}" class="btn btn-primary">+ Nova Obra</a>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Resumo do acervo">
+  <div class="stat-card">
+    <span class="stat-label">Obras cadastradas</span>
+    <strong class="stat-value">{{ stats.novels }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Capítulos publicados</span>
+    <strong class="stat-value">{{ stats.chapters }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Usuários registrados</span>
+    <strong class="stat-value">{{ stats.users }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Comentários</span>
+    <strong class="stat-value">{{ stats.comments }}</strong>
+  </div>
+</section>
+
+<section class="panel-card">
+  <div class="section-header">
+    <h2>Obras do Acervo</h2>
+  </div>
+
+  {% if novels %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Obra</th>
+            <th>Autor</th>
+            <th>Status</th>
+            <th>Capítulos</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for novel in novels %}
+            <tr>
+              <td>
+                <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="table-title-link">
+                  {{ novel.title }}
+                </a>
+                <div class="table-sub">{{ novel.genres }}</div>
+              </td>
+              <td>{{ novel.author }}</td>
+              <td>
+                <span class="status-pill status-{{ novel.status|lower|replace(' ', '-')|replace('í', 'i') }}">
+                  {{ novel.status }}
+                </span>
+              </td>
+              <td>{{ novel.chapter_count }}</td>
+              <td class="text-right actions-cell">
+                <a href="{{ url_for('admin.novel_chapters', novel_id=novel.id) }}" class="btn btn-secondary btn-sm">
+                  Capítulos
+                </a>
+                <a href="{{ url_for('admin.edit_novel', novel_id=novel.id) }}" class="btn btn-ghost btn-sm">
+                  Editar
+                </a>
+                <form method="post" action="{{ url_for('admin.delete_novel', novel_id=novel.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button
+                    type="submit"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm('Excluir esta obra? Todos os capítulos, favoritos, progresso e comentários associados serão removidos em cascata.');"
+                  >
+                    Excluir
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Nenhuma obra cadastrada ainda.</p>
+      <a href="{{ url_for('admin.create_novel') }}" class="btn btn-primary btn-sm">Cadastrar primeira obra</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

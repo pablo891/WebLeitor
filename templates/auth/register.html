@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Cadastro — Leitor de Webnovels{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <h1>Criar Conta</h1>
+  <p class="subtitle">Cadastre-se como leitor para organizar sua biblioteca pessoal e acompanhar capítulos.</p>
+
+  <form method="post" action="{{ url_for('auth.register') }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="name">Nome</label>
+      <input type="text" id="name" name="name" value="{{ name or '' }}" minlength="2" required autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" value="{{ email or '' }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Senha (mínimo 6 caracteres)</label>
+      <input type="password" id="password" name="password" minlength="6" required>
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password">Confirmar senha</label>
+      <input type="password" id="confirm_password" name="confirm_password" minlength="6" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Cadastrar</button>
+  </form>
+
+  <p class="auth-switch">
+    Já possui conta? <a href="{{ url_for('auth.login') }}">Fazer login</a>
+  </p>
+</section>
+{% endblock %}

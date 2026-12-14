@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Entrar — Leitor de Webnovels{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <h1>Entrar</h1>
+  <p class="subtitle">Acesse sua conta para salvar progresso, gerenciar favoritos e comentar.</p>
+
+  <form method="post" action="{{ url_for('auth.login') }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+    {% endif %}
+
+    <div class="form-group">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" value="{{ email or '' }}" required autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Senha</label>
+      <input type="password" id="password" name="password" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+  </form>
+
+  <p class="auth-switch">
+    Ainda não tem conta? <a href="{{ url_for('auth.register') }}">Cadastre-se gratuitamente</a>
+  </p>
+
+  <div class="demo-hint">
+    <strong>Contas de demonstração:</strong>
+    <ul>
+      <li><strong>Admin:</strong> <code>admin@webnovels.local</code> / <code>admin123</code></li>
+      <li><strong>Leitor:</strong> <code>leitor@webnovels.local</code> / <code>leitor123</code></li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

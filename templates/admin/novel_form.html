@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Editar Obra{% else %}Nova Obra{% endif %} — Painel Admin{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('admin.dashboard') }}">Painel Admin</a>
+  <span>/</span>
+  <span>{% if is_edit %}Editar Obra{% else %}Nova Obra{% endif %}</span>
+</nav>
+
+<section class="panel-card form-card">
+  <h1>{% if is_edit %}Editar Obra{% else %}Cadastrar Nova Obra{% endif %}</h1>
+
+  <form method="post" enctype="multipart/form-data" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="title">Título *</label>
+        <input type="text" id="title" name="title" value="{{ novel.title if novel else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="author">Autor *</label>
+        <input type="text" id="author" name="author" value="{{ novel.author if novel else '' }}" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="genres">Gêneros * <small class="muted">(separados por vírgula)</small></label>
+        <input
+          type="text"
+          id="genres"
+          name="genres"
+          value="{{ novel.genres if novel else '' }}"
+          placeholder="Ex.: Fantasia, Aventura, Mistério"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="status">Status *</label>
+        <select id="status" name="status" required>
+          {% for st in statuses %}
+            <option value="{{ st }}" {% if novel and novel.status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="synopsis">Sinopse *</label>
+      <textarea id="synopsis" name="synopsis" rows="5" required>{{ novel.synopsis if novel else '' }}</textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cover_file">Enviar imagem de capa <small class="muted">(PNG, JPG, WEBP, SVG)</small></label>
+        <input type="file" id="cover_file" name="cover_file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg">
+      </div>
+
+      <div class="form-group">
+        <label for="cover_url">Ou caminho / URL da capa <small class="muted">(opcional)</small></label>
+        <input
+          type="text"
+          id="cover_url"
+          name="cover_url"
+          value="{{ novel.cover_image if novel else '' }}"
+          placeholder="/static/img/cover-default.svg ou https://..."
+        >
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        {% if is_edit %}Salvar alterações{% else %}Cadastrar obra{% endif %}
+      </button>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

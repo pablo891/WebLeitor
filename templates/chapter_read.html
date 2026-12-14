@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Cap. {{ chapter.number }}: {{ chapter.title }} — {{ novel.title }}{% endblock %}
+{% block body_class %}reader-page{% endblock %}
+
+{% block content %}
+<div class="reader-toolbar" aria-label="Personalização da leitura">
+  <div class="toolbar-group">
+    <span class="toolbar-label">Fonte</span>
+    <button type="button" class="tool-btn" id="font-dec" aria-label="Diminuir fonte">A-</button>
+    <span id="font-size-label" class="toolbar-value">19px</span>
+    <button type="button" class="tool-btn" id="font-inc" aria-label="Aumentar fonte">A+</button>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="toolbar-label">Tema</span>
+    <button type="button" class="tool-btn" data-theme="claro">Claro</button>
+    <button type="button" class="tool-btn" data-theme="sepia">Sépia</button>
+    <button type="button" class="tool-btn" data-theme="escuro">Escuro</button>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="toolbar-label">Largura</span>
+    <button type="button" class="tool-btn" data-width="estreita">Estreita</button>
+    <button type="button" class="tool-btn" data-width="media">Média</button>
+    <button type="button" class="tool-btn" data-width="larga">Larga</button>
+  </div>
+</div>
+
+<article id="reader-surface" class="reader-surface">
+  <header class="reader-header">
+    <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="reader-novel-link">
+      ← {{ novel.title }}
+    </a>
+    <h1>Capítulo {{ chapter.number }} — {{ chapter.title }}</h1>
+    <div class="reader-meta">
+      <span>por {{ novel.author }}</span>
+      <span>•</span>
+      <time datetime="{{ chapter.published_at }}">Publicado em {{ chapter.published_at }}</time>
+      {% if current_user %}
+        <span>•</span>
+        <span class="saved-indicator">Progresso salvo</span>
+      {% endif %}
+    </div>
+  </header>
+
+  <nav class="chapter-nav" aria-label="Navegação entre capítulos (topo)">
+    {% if prev_chapter %}
+      <a href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=prev_chapter.number) }}" class="btn btn-ghost btn-sm">
+        ← Cap. {{ prev_chapter.number }}
+      </a>
+    {% else %}
+      <span class="btn btn-ghost btn-sm disabled" aria-disabled="true">← Anterior</span>
+    {% endif %}
+
+    <div class="chapter-jump">
+      <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="btn btn-ghost btn-sm">Índice</a>
+      <select id="chapter-select" aria-label="Ir para capítulo" onchange="if(this.value) window.location.href=this.value;">
+        {% for ch in all_chapters %}
+          <option
+            value="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=ch.number) }}"
+            {% if ch.number == chapter.number %}selected{% endif %}
+          >
+            Cap. {{ ch.number }} — {{ ch.title }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% if next_chapter %}
+      <a href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=next_chapter.number) }}" class="btn btn-primary btn-sm">
+        Cap. {{ next_chapter.number }} →
+      </a>
+    {% else %}
+      <span class="btn btn-ghost btn-sm disabled" aria-disabled="true">Próximo →</span>
+    {% endif %}
+  </nav>
+
+  <div id="chapter-body" class="chapter-body">
+    {% for paragraph in paragraphs %}
+      <p>{{ paragraph }}</p>
+    {% endfor %}
+  </div>
+
+  <nav class="chapter-nav chapter-nav-bottom" aria-label="Navegação entre capítulos (rodapé)">
+    {% if prev_chapter %}
+      <a href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=prev_chapter.number) }}" class="btn btn-secondary">
+        ← Capítulo Anterior
+      </a>
+    {% else %}
+      <span class="btn btn-ghost disabled" aria-disabled="true">← Capítulo Anterior</span>
+    {% endif %}
+
+    <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="btn btn-ghost">
+      Índice da Obra
+    </a>
+
+    {% if next_chapter %}
+      <a href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=next_chapter.number) }}" class="btn btn-primary">
+        Próximo Capítulo →
+      </a>
+    {% else %}
+      <span class="btn btn-ghost disabled" aria-disabled="true">Fim dos capítulos</span>
+    {% endif %}
+  </nav>
+</article>
+
+<section id="comentarios" class="comments-section">
+  <h2>Comentários ({{ comments|length }})</h2>
+
+  {% if current_user %}
+    <form
+      method="post"
+      action="{{ url_for('reader.add_comment', novel_id=novel.id, chapter_number=chapter.number) }}"
+      class="comment-form"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="comment-content" class="sr-only">Escreva seu comentário</label>
+      <textarea
+        id="comment-content"
+        name="content"
+        rows="3"
+        maxlength="2000"
+        required
+        placeholder="Compartilhe sua opinião sobre este capítulo..."
+      ></textarea>
+      <div class="comment-form-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Publicar comentário</button>
+      </div>
+    </form>
+  {% else %}
+    <div class="login-prompt">
+      <p>Quer comentar ou salvar automaticamente seu progresso de leitura?</p>
+      <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-secondary btn-sm">Entrar na conta</a>
+    </div>
+  {% endif %}
+
+  {% if comments %}
+    <ul class="comment-list">
+      {% for cm in comments %}
+        <li class="comment-card">
+          <div class="comment-header">
+            <div>
+              <strong>{{ cm.author_name }}</strong>
+              {% if cm.author_role == 'admin' %}
+                <span class="role-tag">Admin</span>
+              {% endif %}
+              <time class="comment-date">{{ cm.created_at }}</time>
+            </div>
+            {% if current_user and (current_user.id == cm.user_id or current_user.role == 'admin') %}
+              <form method="post" action="{{ url_for('reader.delete_comment', comment_id=cm.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-link-danger" onclick="return confirm('Excluir este comentário?');">
+                  Excluir
+                </button>
+              </form>
+            {% endif %}
+          </div>
+          <p class="comment-body">{{ cm.content }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Ainda não há comentários neste capítulo. Seja o primeiro a comentar!</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reader.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Capítulos de {{ novel.title }} — Painel Admin{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('admin.dashboard') }}">Painel Admin</a>
+  <span>/</span>
+  <span>{{ novel.title }}</span>
+  <span>/</span>
+  <span>Capítulos</span>
+</nav>
+
+<section class="hero-compact">
+  <div>
+    <h1>Capítulos — {{ novel.title }}</h1>
+    <p class="subtitle">Autor: {{ novel.author }} • {{ chapters|length }} capítulo(s)</p>
+  </div>
+  <div class="header-btn-group">
+    <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="btn btn-ghost">Ver página da obra</a>
+    <a href="{{ url_for('admin.create_chapter', novel_id=novel.id) }}" class="btn btn-primary">+ Novo Capítulo</a>
+  </div>
+</section>
+
+<section class="panel-card">
+  {% if chapters %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Título</th>
+            <th>Publicação</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ch in chapters %}
+            <tr>
+              <td><strong>{{ ch.number }}</strong></td>
+              <td>
+                <a href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=ch.number) }}" class="table-title-link">
+                  {{ ch.title }}
+                </a>
+              </td>
+              <td>{{ ch.published_at }}</td>
+              <td class="text-right actions-cell">
+                <a
+                  href="{{ url_for('admin.edit_chapter', novel_id=novel.id, chapter_id=ch.id) }}"
+                  class="btn btn-ghost btn-sm"
+                >
+                  Editar
+                </a>
+                <form
+                  method="post"
+                  action="{{ url_for('admin.delete_chapter', novel_id=novel.id, chapter_id=ch.id) }}"
+                  class="inline-form"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button
+                    type="submit"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm('Excluir o Capítulo {{ ch.number }}?');"
+                  >
+                    Excluir
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Nenhum capítulo cadastrado para esta obra.</p>
+      <a href="{{ url_for('admin.create_chapter', novel_id=novel.id) }}" class="btn btn-primary btn-sm">
+        Publicar Capítulo 1
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

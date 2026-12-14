@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Minha Biblioteca — Leitor de Webnovels{% endblock %}
+
+{% block content %}
+<section class="hero-compact">
+  <div>
+    <h1>Minha Biblioteca</h1>
+    <p class="subtitle">Suas obras favoritas e o histórico automático de onde você parou.</p>
+  </div>
+  <a href="{{ url_for('catalog.index') }}" class="btn btn-ghost">Explorar catálogo</a>
+</section>
+
+<section class="library-section">
+  <h2>Obras Favoritas ({{ favorite_novels|length }})</h2>
+
+  {% if favorite_novels %}
+    <div class="novel-grid">
+      {% for novel in favorite_novels %}
+        <article class="novel-card">
+          <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="novel-cover-link">
+            <img src="{{ novel.cover_image or '/static/img/cover-default.svg' }}" alt="Capa de {{ novel.title }}" class="novel-cover">
+            <span class="status-pill status-{{ novel.status|lower|replace(' ', '-')|replace('í', 'i') }}">
+              {{ novel.status }}
+            </span>
+          </a>
+
+          <div class="novel-card-body">
+            <h3 class="novel-title">
+              <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}">{{ novel.title }}</a>
+            </h3>
+            <p class="novel-author">por {{ novel.author }}</p>
+
+            {% if novel.last_chapter_number %}
+              <p class="progress-note">
+                Último lido: <strong>Cap. {{ novel.last_chapter_number }}</strong> — {{ novel.last_chapter_title }}
+              </p>
+            {% else %}
+              <p class="muted">Leitura ainda não iniciada ({{ novel.chapter_count }} cap.)</p>
+            {% endif %}
+
+            <div class="novel-card-footer">
+              {% if novel.last_chapter_number %}
+                <a
+                  href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=novel.last_chapter_number) }}"
+                  class="btn btn-primary btn-sm"
+                >
+                  Continuar Cap. {{ novel.last_chapter_number }}
+                </a>
+              {% else %}
+                <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="btn btn-secondary btn-sm">
+                  Abrir obra
+                </a>
+              {% endif %}
+
+              <form method="post" action="{{ url_for('catalog.toggle_favorite', novel_id=novel.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('catalog.library') }}">
+                <button type="submit" class="btn btn-ghost btn-sm">Remover</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Você ainda não favoritou nenhuma webnovel.</p>
+      <a href="{{ url_for('catalog.index') }}" class="btn btn-primary btn-sm">Descobrir obras</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="library-section">
+  <h2>Continuar Lendo</h2>
+  {% if recent_progress %}
+    <div class="progress-list">
+      {% for item in recent_progress %}
+        <div class="progress-row">
+          <div class="progress-row-info">
+            <a href="{{ url_for('catalog.novel_detail', novel_id=item.novel_id) }}" class="progress-row-title">
+              {{ item.novel_title }}
+            </a>
+            <span class="muted">
+              Cap. {{ item.chapter_number }} de {{ item.chapter_count }} — {{ item.chapter_title }}
+            </span>
+          </div>
+          <a
+            href="{{ url_for('reader.read_chapter', novel_id=item.novel_id, chapter_number=item.chapter_number) }}"
+            class="btn btn-secondary btn-sm"
+          >
+            Retomar leitura
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Seu progresso de leitura será salvo automaticamente assim que você abrir um capítulo.</p>
+  {% endif %}
+</section>
+{% endblock %}

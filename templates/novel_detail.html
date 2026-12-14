@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ novel.title }} — Leitor de Webnovels{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural">
+  <a href="{{ url_for('catalog.index') }}">Catálogo</a>
+  <span>/</span>
+  <span>{{ novel.title }}</span>
+</nav>
+
+<section class="novel-detail-card">
+  <div class="novel-detail-cover">
+    <img src="{{ novel.cover_image or '/static/img/cover-default.svg' }}" alt="Capa de {{ novel.title }}">
+  </div>
+
+  <div class="novel-detail-info">
+    <div class="detail-badges">
+      <span class="status-pill status-{{ novel.status|lower|replace(' ', '-')|replace('í', 'i') }}">
+        {{ novel.status }}
+      </span>
+      <span class="muted">{{ chapters|length }} capítulo(s) publicado(s)</span>
+    </div>
+
+    <h1>{{ novel.title }}</h1>
+    <p class="detail-author">Autor: <strong>{{ novel.author }}</strong></p>
+
+    <div class="genre-list">
+      {% for genre in genres_list %}
+        <a href="{{ url_for('catalog.index', genero=genre) }}" class="genre-pill genre-pill-link">{{ genre }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="detail-synopsis">
+      <h2>Sinopse</h2>
+      <p>{{ novel.synopsis }}</p>
+    </div>
+
+    <div class="detail-actions">
+      {% if progress %}
+        <a
+          href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=progress.chapter_number) }}"
+          class="btn btn-primary"
+        >
+          Continuar lendo — Cap. {{ progress.chapter_number }}
+        </a>
+      {% elif chapters %}
+        <a
+          href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=chapters[0].number) }}"
+          class="btn btn-primary"
+        >
+          Começar a ler (Cap. {{ chapters[0].number }})
+        </a>
+      {% endif %}
+
+      {% if current_user %}
+        <form method="post" action="{{ url_for('catalog.toggle_favorite', novel_id=novel.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn {% if is_favorite %}btn-secondary{% else %}btn-ghost{% endif %}">
+            {% if is_favorite %}★ Na Biblioteca{% else %}☆ Favoritar{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-ghost">
+          ☆ Entrar para favoritar
+        </a>
+      {% endif %}
+
+      {% if current_user and current_user.role == 'admin' %}
+        <a href="{{ url_for('admin.novel_chapters', novel_id=novel.id) }}" class="btn btn-ghost">
+          Gerenciar capítulos
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="chapter-index-section">
+  <div class="section-header">
+    <h2>Índice de Capítulos</h2>
+    {% if progress %}
+      <span class="progress-chip">Último lido: Capítulo {{ progress.chapter_number }}</span>
+    {% endif %}
+  </div>
+
+  {% if chapters %}
+    <ul class="chapter-list">
+      {% for ch in chapters %}
+        <li class="chapter-item {% if progress and progress.chapter_number == ch.number %}is-current{% endif %}">
+          <a href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=ch.number) }}" class="chapter-link">
+            <span class="chapter-num">Cap. {{ ch.number }}</span>
+            <span class="chapter-title">{{ ch.title }}</span>
+            <span class="chapter-meta">
+              {% if progress and progress.chapter_number == ch.number %}
+                <span class="progress-tag">Último lido</span>
+              {% endif %}
+              <time datetime="{{ ch.published_at }}">{{ ch.published_at }}</time>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      <p>Esta obra ainda não possui capítulos publicados.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

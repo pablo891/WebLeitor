@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Catálogo — Leitor de Webnovels{% endblock %}
+
+{% block content %}
+<section class="hero-compact">
+  <div>
+    <h1>Catálogo de Webnovels</h1>
+    <p class="subtitle">Explore obras, filtre por gênero ou status e retome sua leitura de onde parou.</p>
+  </div>
+  {% if current_user and current_user.role == 'admin' %}
+    <a href="{{ url_for('admin.create_novel') }}" class="btn btn-primary">+ Nova Obra</a>
+  {% endif %}
+</section>
+
+<form method="get" action="{{ url_for('catalog.index') }}" class="filter-bar">
+  <div class="filter-field filter-search">
+    <label for="q" class="sr-only">Buscar por título ou autor</label>
+    <input
+      type="search"
+      id="q"
+      name="q"
+      value="{{ query_text }}"
+      placeholder="Buscar por título ou autor..."
+    >
+  </div>
+
+  <div class="filter-field">
+    <label for="genero" class="sr-only">Gênero</label>
+    <select id="genero" name="genero">
+      <option value="">Todos os gêneros</option>
+      {% for genre in all_genres %}
+        <option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-field">
+    <label for="status" class="sr-only">Status</label>
+    <select id="status" name="status">
+      <option value="">Todos os status</option>
+      {% for st in statuses %}
+        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    {% if query_text or selected_genre or selected_status %}
+      <a href="{{ url_for('catalog.index') }}" class="btn btn-ghost">Limpar</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if novels %}
+  <div class="novel-grid">
+    {% for novel in novels %}
+      {% set cover = novel.cover_image or '/static/img/cover-default.svg' %}
+      {% set prog = progress_map.get(novel.id) %}
+      <article class="novel-card">
+        <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="novel-cover-link">
+          <img src="{{ cover }}" alt="Capa de {{ novel.title }}" class="novel-cover" loading="lazy">
+          <span class="status-pill status-{{ novel.status|lower|replace(' ', '-')|replace('í', 'i') }}">
+            {{ novel.status }}
+          </span>
+          {% if novel.id in favorites_ids %}
+            <span class="fav-indicator" title="Na sua biblioteca">★</span>
+          {% endif %}
+        </a>
+
+        <div class="novel-card-body">
+          <h2 class="novel-title">
+            <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}">{{ novel.title }}</a>
+          </h2>
+          <p class="novel-author">por {{ novel.author }}</p>
+          <p class="novel-synopsis">{{ novel.synopsis }}</p>
+
+          <div class="genre-list">
+            {% for g in novel.genres.split(',') %}
+              {% if g.strip() %}
+                <span class="genre-pill">{{ g.strip() }}</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <div class="novel-card-footer">
+            <span class="chapter-count">{{ novel.chapter_count }} cap.</span>
+            {% if prog %}
+              <a
+                href="{{ url_for('reader.read_chapter', novel_id=novel.id, chapter_number=prog.chapter_number) }}"
+                class="btn btn-secondary btn-sm"
+              >
+                Continuar Cap. {{ prog.chapter_number }}
+              </a>
+            {% else %}
+              <a href="{{ url_for('catalog.novel_detail', novel_id=novel.id) }}" class="btn btn-ghost btn-sm">
+                Ver obra
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>Nenhuma obra encontrada</h2>
+    <p>Tente ajustar os termos de busca ou remover alguns filtros.</p>
+    <a href="{{ url_for('catalog.index') }}" class="btn btn-secondary">Ver catálogo completo</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 480" width="320" height="480">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="55%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="moon1" cx="50%" cy="35%" r="45%">
+      <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="480" fill="url(#bg1)"/>
+  <rect width="320" height="480" fill="url(#moon1)"/>
+  <circle cx="160" cy="155" r="46" fill="#e2e8f0" opacity="0.88"/>
+  <path d="M138 350 L146 185 L174 185 L182 350 Z" fill="#0f172a"/>
+  <path d="M140 185 L160 148 L180 185 Z" fill="#0f172a"/>
+  <rect x="155" y="218" width="10" height="22" rx="5" fill="#fbbf24" opacity="0.9"/>
+  <path d="M0 340 Q80 305 160 335 T320 325 L320 480 L0 480 Z" fill="#0b1120" opacity="0.92"/>
+  <rect x="22" y="22" width="276" height="436" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="160" y="72" text-anchor="middle" fill="#cbd5e1" font-family="Georgia, serif" font-size="11" letter-spacing="3">FANTASIA &amp; MISTÉRIO</text>
+  <text x="160" y="394" text-anchor="middle" fill="#f8fafc" font-family="Georgia, serif" font-size="22" font-weight="bold">Crônicas da</text>
+  <text x="160" y="422" text-anchor="middle" fill="#f8fafc" font-family="Georgia, serif" font-size="22" font-weight="bold">Torre Cinzenta</text>
+  <text x="160" y="448" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="12">Helena Vasconcelos</text>
+</svg>
