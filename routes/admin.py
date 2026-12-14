@@ -39,7 +39,8 @@ def _save_cover_upload(file_storage) -> str | None:
     unique_name = f"cover-{uuid.uuid4().hex[:12]}{ext}"
     dest_path = os.path.join(current_app.config["UPLOAD_FOLDER"], unique_name)
     file_storage.save(dest_path)
-    return f"/static/uploads/{unique_name}"
+    prefix = current_app.config.get("UPLOAD_URL_PREFIX", "/static/uploads")
+    return f"{prefix}/{unique_name}"
 
 
 @admin_bp.route("/")

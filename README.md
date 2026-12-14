@@ -48,3 +48,9 @@ Depois acesse: `http://127.0.0.1:5000`
 - `templates/` — Templates HTML (Jinja2) separados por área (`auth/`, `admin/`).
 - `static/` — Folha de estilos (`css/style.css`), script do leitor (`js/reader.js`), capas (`img/`) e uploads (`uploads/`).
 - `instance/webnovels.db` — Banco de dados SQLite em arquivo único (backup simples via cópia do arquivo ou pelo Painel Admin).
+
+## Deploy na Vercel
+
+- **Preset:** Flask (ou "Other"). **Build/Install/Output Command:** deixar vazios.
+- **Variável de ambiente:** `SECRET_KEY` (string longa e aleatória).
+- Na Vercel o banco SQLite e os uploads ficam em `/tmp` (temporário): os dados voltam ao estado inicial de tempos em tempos. Serve para demonstração; para persistência real, use um banco externo (Postgres/Turso) e armazenamento de arquivos (Vercel Blob).

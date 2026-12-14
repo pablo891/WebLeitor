@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import secrets
-from flask import Flask, abort, request, session
+from flask import Flask, abort, request, send_from_directory, session
 from database import init_app as init_db_app
 from routes import register_blueprints
 
@@ -13,18 +13,39 @@ def create_app(test_config: dict | None = None) -> Flask:
     """Factory da aplicação Flask com separação de camadas (RQ06)."""
     app = Flask(__name__, instance_relative_config=True)
 
+    # Na Vercel o disco é somente leitura (exceto /tmp, que é temporário).
+    # Por isso banco e uploads vão para /tmp quando rodando lá.
+    on_vercel = bool(os.environ.get("VERCEL"))
+
+    if on_vercel:
+        database_path = os.path.join("/tmp", "webnovels.db")
+        upload_folder = os.path.join("/tmp", "uploads")
+        upload_url_prefix = "/media"
+    else:
+        database_path = os.path.join(app.instance_path, "webnovels.db")
+        upload_folder = os.path.join(app.root_path, "static", "uploads")
+        upload_url_prefix = "/static/uploads"
+
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-secret-webnovels-change-in-production"),
-        DATABASE=os.path.join(app.instance_path, "webnovels.db"),
-        UPLOAD_FOLDER=os.path.join(app.root_path, "static", "uploads"),
+        DATABASE=database_path,
+        UPLOAD_FOLDER=upload_folder,
+        UPLOAD_URL_PREFIX=upload_url_prefix,
         MAX_CONTENT_LENGTH=5 * 1024 * 1024,  # 5 MB limite para upload de capas
     )
 
     if test_config is not None:
         app.config.update(test_config)
 
-    os.makedirs(app.instance_path, exist_ok=True)
+    if not on_vercel:
+        os.makedirs(app.instance_path, exist_ok=True)
+    os.makedirs(os.path.dirname(app.config["DATABASE"]), exist_ok=True)
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+    @app.route("/media/<path:filename>")
+    def media(filename):
+        """Serve capas enviadas quando o upload não fica em /static (ex.: Vercel)."""
+        return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
     # Proteção CSRF simples baseada em sessão (RQ05)
     @app.before_request
